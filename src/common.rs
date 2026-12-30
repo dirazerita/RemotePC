@@ -1219,6 +1219,18 @@ pub const CUSTOM_APP_DISPLAY_NAME: &str = "RemotePC By Pak Dosen";
 #[inline]
 pub fn init_app_name() {
     *hbb_common::config::APP_NAME.write().unwrap() = CUSTOM_APP_NAME.to_owned();
+    init_default_display_settings();
+}
+
+/// Upstream shows a remote screen at its own size, so one larger than the window pans with
+/// the mouse. This is the slot a custom client's `default-settings` fills, so the user's
+/// own choice in Settings still wins.
+fn init_default_display_settings() {
+    config::DEFAULT_DISPLAY_SETTINGS
+        .write()
+        .unwrap()
+        .entry(keys::OPTION_VIEW_STYLE.to_owned())
+        .or_insert_with(|| "adaptive".to_owned());
 }
 
 #[inline]
@@ -3107,6 +3119,15 @@ mod tests {
         self,
         time::{interval, interval_at, sleep, Duration, Instant, Interval},
     };
+
+    #[test]
+    fn view_style_defaults_to_adaptive() {
+        init_default_display_settings();
+        assert_eq!(
+            config::UserDefaultConfig::default().get(keys::OPTION_VIEW_STYLE),
+            "adaptive"
+        );
+    }
 
     #[test]
     fn parses_stable_rustdesk_release_url() {
